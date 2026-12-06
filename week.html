@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>This week</title>
+  <style>
+    :root {
+      --ink: #1a2e24;
+      --muted: #4d6156;
+      --faint: #6d7f74;
+      --line: #d5ddd4;
+      --paper: #f3f1ea;
+      --card: #fffdf8;
+      --green: #1d6b43;
+      --green-soft: #e7f5ec;
+      --ok: #e5f6ea;
+      --warn: #fff4e5;
+      --info: #e8f2f6;
+      --danger: #f8e8e6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--paper);
+      color: var(--ink);
+      font: 17px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+    }
+    main { max-width: 880px; margin: 0 auto; padding: 28px 20px 64px; }
+    h1, h2, h3 { font-family: "Avenir Next", "Segoe UI", sans-serif; line-height: 1.2; margin: 0; }
+    h1 { font-size: 32px; }
+    h2 { font-size: 22px; margin-top: 8px; }
+    h3 { font-size: 16px; }
+    p { margin: 0; }
+    a { color: var(--green); }
+    .stack { display: flex; flex-direction: column; gap: 14px; }
+    .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .spread { justify-content: space-between; align-items: flex-end; }
+    .muted { color: var(--muted); }
+    .faint { color: var(--faint); font-size: 14px; }
+    .strong { font-weight: 700; }
+    button, .chip { font: 16px/1.3 "Avenir Next", "Segoe UI", sans-serif; cursor: pointer; }
+    .btn { border-radius: 8px; padding: 10px 14px; border: 1px solid transparent; }
+    .btn.primary { background: var(--green); color: white; }
+    .btn.secondary { background: var(--card); color: var(--ink); border-color: var(--line); }
+    .btn.ghost { background: transparent; color: var(--muted); border-color: transparent; padding-left: 8px; }
+    .btn.wide { width: 100%; text-align: left; }
+    .choice {
+      width: 100%;
+      text-align: left;
+      background: var(--card);
+      color: var(--ink);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .choice.bad { background: var(--danger); border-color: #a33b32; }
+    .choice.good { background: var(--ok); border-color: var(--green); }
+    .choice:disabled { cursor: default; }
+    .stats { display: flex; gap: 18px; }
+    .stat b { display: block; font-family: "Avenir Next", "Segoe UI", sans-serif; font-size: 26px; }
+    .stat span { color: var(--faint); font-size: 13px; }
+    .stat.hot b { color: var(--green); }
+    .callout { border-radius: 8px; padding: 12px 14px; }
+    .callout.success { background: var(--ok); }
+    .callout.warning { background: var(--warn); }
+    .callout.info { background: var(--info); }
+    .callout strong { display: block; margin-bottom: 4px; font-family: "Avenir Next", "Segoe UI", sans-serif; }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .bar-row { display: grid; grid-template-columns: 52px 1fr; gap: 8px; align-items: center; }
+    .bar { display: grid; height: 22px; border: 1px solid var(--line); border-radius: 4px; overflow: hidden; background: var(--card); }
+    .bar i { display: block; border-right: 1px solid var(--line); }
+    .bar i:last-child { border-right: 0; }
+    .bar i.on { background: var(--green); }
+    textarea {
+      width: 100%;
+      min-height: 160px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      background: var(--card);
+      color: var(--ink);
+      font: 17px/1.45 "Iowan Old Style", Palatino, Georgia, serif;
+      padding: 12px;
+      resize: vertical;
+    }
+    .group { display: flex; flex-direction: column; gap: 8px; }
+  </style>
+</head>
+<body>
+  <main id="app"></main>
+  <script>
+    function q(prompt, correct, wrongs, why, bars) {
+      return {
+        prompt: prompt,
+        why: why,
+        bars: bars || null,
+        choices: [{ text: correct, ok: true }].concat(wrongs.map(function (text) { return { text: text, ok: false }; }))
+      };
+    }
+
+    const SUBJECTS = [
+      {
+        id: "patterns",
+        group: "Language",
+        title: "Word structures",
+        note: "aw and au, then the patterns that make a long vowel.",
+        done: "Say five of the words out loud and name the pattern before you close this.",
+        missions: [
+          {
+            title: "aw and au",
+            aim: "Same sound, two spellings. aw as in saw. au as in sauce.",
+            questions: [
+              q("claw", "aw", ["au", "a-e (silent e)"], "Claw uses aw. The sound is the same one you hear in saw and draw."),
+              q("pause", "au", ["aw", "ay"], "Pause uses au. Author, sauce, fault, and August use it too."),
+              q("Which word uses aw?", "straw", ["sauce", "author", "pause"], "Straw is aw. Sauce, author, and pause are all au."),
+              q("Which word uses au?", "August", ["dawn", "yawn", "draw"], "August is au. Dawn, yawn, and draw are aw."),
+              q("hawk", "aw", ["au", "oa"], "Hawk uses aw. Watch the w."),
+              q("fault", "au", ["aw", "a-e (silent e)"], "Fault uses au. You can hear the same sound in pause.")
+            ]
+          },
+          {
+            title: "Long a and long e",
+            aim: "Long a: a-e, ai, ay. Long e: ee, ea.",
+            questions: [
+              q("train", "ai", ["ay", "a-e (silent e)", "aw"], "Train uses the team ai. Rain and wait do too."),
+              q("cake", "a-e (silent e)", ["ai", "ay", "au"], "The e at the end is silent. It makes the a say its name. Cake, made, same."),
+              q("play", "ay", ["ai", "a-e (silent e)", "aw"], "Ay usually comes at the end of a word. Play, day, stay."),
+              q("sleep", "ee", ["ea", "e-e (silent e)", "ie"], "Sleep uses ee. Tree, green, and street do too."),
+              q("beach", "ea", ["ee", "ae", "aw"], "Beach uses ea for long e. Read, clean, and seat do too. Bread is the trap: that ea says short e."),
+              q("Which word has long a spelled ay?", "play", ["train", "cake", "sleep"], "Play ends in ay. Train is ai. Cake is a-e. Sleep is long e.")
+            ]
+          },
+          {
+            title: "Long i, o, and u",
+            aim: "Long i: i-e, igh. Long o: oa, ow. Long u: u-e, ew, ue.",
+            questions: [
+              q("night", "igh", ["i-e (silent e)", "ie", "ay"], "Igh is a team that says long i. Night, light, high."),
+              q("bike", "i-e (silent e)", ["igh", "ie", "ai"], "The silent e makes the i say its name. Bike, time, like."),
+              q("boat", "oa", ["ow (long o)", "o-e (silent e)", "au"], "Boat uses the team oa. Road, coat, and soap do too."),
+              q("snow", "ow (long o)", ["ou", "oa", "aw"], "Ow in snow says long o. Grow and show do too. Ow in cow and now is a different sound."),
+              q("cube", "u-e (silent e)", ["ue", "ew", "oo"], "The silent e makes the u say its name. Cube, flute, use."),
+              q("grew", "ew", ["ue", "u-e (silent e)", "ea"], "Ew can say long u. Grew, new, few."),
+              q("blue", "ue", ["ew", "u-e (silent e)", "oo"], "Blue uses ue. Glue and true do too.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "writing",
+        group: "Language",
+        title: "Descriptive writing",
+        note: "Vivid verbs, precise adjectives, the five senses, similes, and metaphors.",
+        done: "Read the strong sentence out loud. If a verb is plain, swap it before you hand the writing in.",
+        missions: [
+          {
+            title: "Verbs, adjectives, and senses",
+            aim: "Pick the line that shows the picture. Nice, very, and went do not show it.",
+            questions: [
+              q("The messenger ____ down the dark street.", "bolted", ["went", "was", "did a walk"], "Bolted shows the speed. Went only says that it happened. A vivid verb does the showing."),
+              q("The air had a ____ smell.", "damp, rotten smell", ["nice smell", "very bad smell", "good smell"], "Damp and rotten are precise. Nice, good, and very bad make the reader do the work."),
+              q("Which sentence uses smell?", "The stairwell smelled of wet stone and old cans.", ["The lamps threw long shadows.", "Her shoes slapped the stones.", "The wall felt cold through her sleeve."], "Smell is one of the five senses for this writing: sight, sound, touch, taste, smell. The other lines are sight, sound, and touch."),
+              q("Which sentence uses taste?", "The carrots tasted of tin.", ["The street was crowded.", "A door banged somewhere ahead.", "Her cape was rough at the collar."], "Taste is the sense. Tin is precise. Crowded is sight, banged is sound, rough is touch.")
+            ]
+          },
+          {
+            title: "Similes and metaphors",
+            aim: "A simile uses like or as. A metaphor says one thing is the other.",
+            questions: [
+              q("Which one is a simile?", "The blackout was like a blindfold.", ["The blackout was a blindfold.", "The blackout was dark.", "The blackout happened at night."], "Like or as makes a simile. This one compares the blackout to a blindfold and keeps the word like."),
+              q("Which one is a metaphor?", "The generator was the city's tired heart.", ["The generator was like a tired heart.", "The generator was loud.", "The generator was very old."], "A metaphor says it is the other thing. No like, no as. The generator is the heart."),
+              q("Which line does this week's writing job?", "Yellow light pooled on the stones, the air smelled of wet rock, and the dark felt like a hand over her eyes.", ["The city was nice and very, very dark.", "Ember is a city. It is underground. It is old.", "There were lights and also smells and feelings."], "The strong line has a picture, a smell, and a simile. The others name the ideas and stop.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "ember",
+        group: "Language",
+        title: "City of Ember, chapters 1 to 5",
+        note: "The city, the jobs, and what happens through On Night Street. Then a short description of your own.",
+        done: "Your paragraph is saved in this browser. Read it once and underline one vague word to swap.",
+        missions: [
+          {
+            title: "What the city is",
+            aim: "Chapters 1 and 2. The lights, Assignment Day, and Lina's first job.",
+            questions: [
+              q("What is the sky like in Ember?", "Always dark. Floodlamps make the only light. There is no sun.", ["Blue in the day and black at night.", "Dark at night, but the sun comes up at six.", "Lit by the moon whenever the floodlamps fail."], "Ember has no sun and no moon. The floodlamps come on in the morning and go off at night. When they fail, the city is completely black."),
+              q("On Assignment Day, what do Lina and Doon do with their jobs?", "They trade. Lina wanted messenger. Doon takes Pipeworks so he can get near the generator.", ["They keep the jobs they drew. Lina goes to the Pipeworks.", "The mayor lets Lina choose any job she wants.", "They both become greenhouse helpers."], "Lina draws Pipeworks and is miserable. Doon draws messenger, gets angry, and says Ember is not prospering. He trades because he wants to work on the generator."),
+              q("Who does Lina live with?", "Her grandmother and her little sister, Poppy.", ["Her mother, her father, and Poppy.", "Doon's family.", "Mayor Cole."], "Lina's parents have died. Home is Granny and Poppy."),
+              q("In chapter 2, what message does Lina carry to the mayor?", "A delivery at eight, from Looper.", ["A warning that the generator has stopped.", "Sadge's report from the Unknown Regions.", "A list of colored pencils the storeroom still has."], "The message says there is a delivery at eight, from Looper. Lina's job is to give a message only to the person it is for.")
+            ]
+          },
+          {
+            title: "Chapters 3, 4, and 5",
+            aim: "Under the city, the shortages, and the blackout on Night Street.",
+            questions: [
+              q("What does Doon find under the city?", "The Pipeworks, the underground river, and the generator the lights depend on.", ["A second city with its own sun.", "A storeroom full of new light bulbs.", "A road that leads straight into daylight."], "Chapter 3 sends Doon into the Pipeworks. The river runs under Ember, and the old generator is what keeps the lamps on."),
+              q("What does Lina learn in chapter 4?", "A disease has hit the potatoes, and a man who walked into the Unknown Regions found only darkness. Ember has no portable light.", ["The storerooms have been restocked for the next hundred years.", "The mayor has a plan to build a sun.", "Poppy has already left the city."], "Clary, at the greenhouses, tells Lina about the potato disease. Sadge tried the Unknown Regions and came back terrified. There is no light you can carry."),
+              q("What happens on Night Street?", "Lina buys a blue pencil and a green one. The longest blackout hits. Poppy goes missing, and Doon keeps her safe.", ["Lina finds the instructions and reads them to the mayor.", "The lights go out and never come back on.", "Doon refuses to help because he is still angry about the job trade."], "The pencils are rare. Lina sets Poppy down, and Poppy wanders off. The blackout is the longest yet. When the lights return, Poppy is safe with Doon."),
+              q("Which picture matches the city in these chapters?", "Yellow floodlamps, long shadows, damp air, and fear when the lights die.", ["Sunshine, seagulls, and a blue sky.", "Snow, pine trees, and a bright moon.", "A normal town that goes dark only at bedtime."], "Use that picture for the description: the yellow light, the darkness, and what it does to people.")
+            ]
+          },
+          {
+            title: "Your description",
+            aim: "Sight, sound, smell, and one simile. This is practice for the writing they started in class.",
+            questions: [
+              {
+                type: "write",
+                prompt: "Write four sentences about an Ember street with the floodlamps on. One for what you see, one for what you hear, one for what you smell, and one simile.",
+                hint: "Skip nice, very, and went. A simile needs like or as."
+              }
+            ]
+          }
+        ]
+      },
+      {
+        id: "fractions",
+        group: "Math",
+        title: "Fractions",
+        note: "A short times-table warm-up, then order, add, subtract, and next week's LCD.",
+        done: "If one missed, copy that question onto paper and do it again with the multiples written out.",
+        missions: [
+          {
+            title: "Times tables",
+            aim: "The fluency practice from class. No timer. Say the fact, then tap it.",
+            questions: [
+              q("7 × 8", "56", ["54", "63", "48"], "7 × 8 = 56. 7 × 7 is 49, and one more 7 makes 56."),
+              q("9 × 6", "54", ["56", "48", "63"], "9 × 6 = 54. 10 × 6 is 60, take away 6."),
+              q("8 × 8", "64", ["56", "72", "48"], "8 × 8 = 64."),
+              q("12 × 7", "84", ["74", "96", "72"], "12 × 7 = 84. 10 × 7 is 70, and 2 × 7 is 14."),
+              q("6 × 7", "42", ["48", "36", "56"], "6 × 7 = 42."),
+              q("9 × 7", "63", ["64", "56", "72"], "9 × 7 = 63. 10 × 7 is 70, take away 7.")
+            ]
+          },
+          {
+            title: "Show and order",
+            aim: "The green part of the bar is the fraction. To compare, use a common denominator.",
+            questions: [
+              q("What fraction of the bar is green?", "3/4", ["1/3", "3/5", "4/3"], "Three of the four equal parts are green. That is 3/4.", [{ label: "3/4", n: 3, d: 4 }]),
+              q("What fraction is green, in lowest terms?", "3/4", ["6/8", "2/3", "1/2"], "Six of eight parts are green, so the fraction is 6/8. Divide the top and bottom by 2. 6/8 = 3/4.", [{ label: "6/8", n: 6, d: 8 }]),
+              q("Which is greater?", "3/4", ["2/3", "They are equal"], "LCD of 4 and 3 is 12. 3/4 = 9/12. 2/3 = 8/12. 9 is more than 8, so 3/4 is greater.", [{ label: "3/4", n: 3, d: 4 }, { label: "2/3", n: 2, d: 3 }]),
+              q("Least to greatest: 1/2, 3/8, 5/6", "3/8, 1/2, 5/6", ["1/2, 3/8, 5/6", "5/6, 1/2, 3/8", "3/8, 5/6, 1/2"], "LCD of 2, 8, and 6 is 24. 3/8 = 9/24. 1/2 = 12/24. 5/6 = 20/24."),
+              q("Which is closest to 1?", "5/6", ["3/4", "2/3", "1/2"], "5/6 is 1/6 away from 1. 3/4 is 1/4 away. 2/3 is 1/3 away. The smallest gap is 1/6.")
+            ]
+          },
+          {
+            title: "Same denominator",
+            aim: "Add or subtract the numerators. Keep the denominator. Reduce if you can.",
+            questions: [
+              q("2/7 + 3/7", "5/7", ["5/14", "6/7", "1/7"], "The denominators already match. Add the tops: 2 + 3 = 5. Keep the 7. 5/7 is already reduced."),
+              q("7/10 − 3/10, in lowest terms", "2/5", ["4/10", "4/20", "1/2"], "7 − 3 = 4, so 4/10. Divide the top and bottom by 2. 4/10 = 2/5."),
+              q("5/12 + 1/12, in lowest terms", "1/2", ["6/12", "6/24", "4/12"], "5 + 1 = 6, so 6/12. Divide by 6. 6/12 = 1/2."),
+              q("4/9 + 2/9, in lowest terms", "2/3", ["6/9", "6/18", "8/9"], "4 + 2 = 6, so 6/9. Divide by 3. 6/9 = 2/3.")
+            ]
+          },
+          {
+            title: "Next week: LCD and reducing",
+            aim: "List multiples of each denominator. The first number on both lists is the LCD. Rewrite, then add or subtract, then reduce.",
+            questions: [
+              q("Lowest common denominator of 3/4 and 1/6", "12", ["24", "6", "4"], "Multiples of 4: 4, 8, 12. Multiples of 6: 6, 12. The first shared number is 12. 6 is not a multiple of 4."),
+              q("Lowest common denominator of 8 and 12", "24", ["48", "12", "96"], "Multiples of 8: 8, 16, 24. Multiples of 12: 12, 24. 12 is not a multiple of 8, so the LCD is 24."),
+              q("3/4 + 1/6", "11/12", ["4/10", "4/6", "1/2"], "LCD is 12. 3/4 = 9/12. 1/6 = 2/12. 9 + 2 = 11. 11/12 is already reduced."),
+              q("5/6 − 1/3, in lowest terms", "1/2", ["4/6", "4/3", "2/3"], "LCD is 6. 1/3 = 2/6. 5/6 − 2/6 = 3/6. Divide by 3. 3/6 = 1/2."),
+              q("2/3 + 1/4", "11/12", ["3/7", "3/12", "8/12"], "LCD is 12. 2/3 = 8/12. 1/4 = 3/12. 8 + 3 = 11. The sum is 11/12."),
+              q("8/12 in lowest terms", "2/3", ["4/6", "1/2", "3/4"], "8 and 12 share a factor of 4. 8 ÷ 4 = 2 and 12 ÷ 4 = 3. 4/6 is equal to 8/12, but it is not finished.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "drama",
+        group: "Drama",
+        title: "Emotions on stage",
+        note: "How a feeling shows up in the voice and the body.",
+        done: "Pick one line from Ember and say it two ways: afraid, then angry. Ask someone which one they heard.",
+        missions: [
+          {
+            title: "Show it, do not announce it",
+            aim: "The audience should be able to name the feeling before anyone says the word.",
+            questions: [
+              q("Which choices show fear?", "A still body, a small voice, wide eyes.", ["A big smile and a skip.", "A slow yawn and a stretch.", "A loud laugh and open arms."], "Fear pulls the body in. The voice gets smaller. The eyes open because the person is watching for danger."),
+              q("Which choices show anger?", "A tight jaw, short loud words, fists closed.", ["A soft voice and loose hands.", "Shoulders down and long pauses.", "A light step and a lifted chin."], "Anger is tight. The words get short. Sadness is the slow, dropped one. Joy is the light step."),
+              q("Which delivery of “The lights went out” sounds like sadness?", "Slow, quiet, shoulders down, a pause before the last word.", ["Fast, loud, and spat out.", "Bright, quick, almost laughing.", "Flat, as if you are reading a shopping list."], "Sadness takes time. Anger punches the line. Joy lifts it. A flat reading shows no feeling at all."),
+              q("Which choices show joy?", "The chest opens, the voice lifts, the steps get quicker.", ["The body freezes and the voice thins.", "The jaw locks and the words clip off.", "The eyes stay on the floor and the volume drops."], "Joy opens the body and lifts the voice. The other three are fear, anger, and sadness."),
+              q("What is the point of playing the emotion?", "A person watching can name the feeling from the body and the voice.", ["You say the feeling out loud so nobody has to act.", "You use the same voice for every line.", "You turn your back so the feeling stays private."], "In a performance the body and the voice do the telling. Announcing “I am sad” is the backup, not the work.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "wetlands",
+        group: "Geography · Grade 7",
+        title: "Moving a wetland",
+        note: "Pros and cons of replacing a wetland somewhere else. This is the idea behind the article, not a copy of it.",
+        done: "Say one pro and one con in a full sentence. End with what should be tried first.",
+        missions: [
+          {
+            title: "What a wetland does",
+            aim: "A wetland is land that stays wet long enough for water plants to live there.",
+            questions: [
+              q("Which place is a wetland?", "A marsh that holds shallow water and reeds.", ["A dry parking lot.", "A sandy desert.", "A grocery store."], "Marshes, swamps, and bogs are wetlands. The land is wet for at least part of the year, and the plants are built for that."),
+              q("Which are real jobs of a wetland?", "Filter water, slow floods, and shelter birds, frogs, and insects.", ["Make the best farmland once you drain it.", "Keep the rain from ever falling.", "Replace a forest with pavement."], "A wetland cleans water as it moves through, soaks up floodwater, and is habitat. Draining it to farm is a reason people destroy wetlands, not a job the wetland is doing."),
+              q("What does “moving a wetland” mean here?", "A road or building takes one wetland, and people create or restore another wetland somewhere else to replace it.", ["A storm picks the marsh up and carries it.", "The animals agree to change ponds.", "You rename a forest and call it a wetland."], "The class name for the replacement is an offset. The old wetland is still lost. The new one is supposed to make up for it.")
+            ]
+          },
+          {
+            title: "Pros and cons",
+            aim: "A new wetland can help. It rarely matches the one that was removed. Avoid building on it first.",
+            questions: [
+              q("Which is a real pro of a replacement wetland?", "If it is the same kind and nearby, it can still hold some floodwater and give some habitat.", ["It is always as good as the old one on the first day.", "It lets you drain every marsh with no loss.", "Animals prefer a new wetland to an old one."], "The pro is limited and honest: some of the work can continue, if the replacement is the same type and close to the one that was lost."),
+              q("Which is a real con?", "The new wetland usually takes many years and does not work as well. The neighborhood loses the original.", ["The new wetland cleans water too well, and that is a problem.", "Frogs refuse to live near any water.", "Floods stop forever, so people miss them."], "Plants and animals can take decades to come back. A far-away replacement does not help the people or the wildlife who lost the first wetland."),
+              q("What should be tried first?", "Change the project so the wetland can stay.", ["Build first, and promise a wetland later.", "Move the wetland across the province.", "Drain it, because a new one is guaranteed to match."], "Avoid the damage first. Shrink the damage second. Replacing the wetland is the last resort, and it often fails to match what was lost.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "trade",
+        group: "Social studies · Grade 6",
+        title: "Trade, tariffs, and partners",
+        note: "The grade 6 simulation. Skip this if you are in the grade 7 geography group.",
+        done: "Name Canada's largest trading partner, then say what a tariff does to a price.",
+        missions: [
+          {
+            title: "The words",
+            aim: "Import, export, tariff, embargo.",
+            questions: [
+              q("Canada sells wheat to another country. What is that?", "An export.", ["An import.", "A tariff.", "An embargo."], "An export leaves the country. An import comes in. Wheat going out is an export."),
+              q("Canada buys cars from another country. What is that?", "An import.", ["An export.", "A partner.", "A surplus of wheat."], "Goods coming in are imports. Cars bought from another country are imports."),
+              q("What is a tariff?", "A tax on an import. The foreign good costs more.", ["A ban on all trade with a country.", "A gift of free materials.", "A tax you pay only on goods you sell at home."], "A tariff is a tax at the border. It raises the price of the imported good. It is not a ban."),
+              q("What is an embargo?", "A government ban on trading a good, or on trading with a country.", ["A small tax that makes a good a little dearer.", "A deal both countries are happy with.", "A list of Canada's trading partners."], "An embargo stops the trade. In the class simulation, an embargo is how a conflict blocks the materials you need.")
+            ]
+          },
+          {
+            title: "The simulation and Canada's partners",
+            aim: "Countries had different materials. They had to deal with each other to finish one job.",
+            questions: [
+              q("Country A has wood and no metal. Country B has metal and no wood. Both need a finished job that uses wood and metal. What gets them there?", "They trade. Each side gives some of what it has.", ["Each country waits until the missing material appears on its own.", "A puts an embargo on B, then both finish faster.", "They throw out the extra wood and the extra metal."], "That is the simulation. Nobody had every material. Trade is how you get the one you are missing. An embargo does the opposite."),
+              q("A puts a tariff on B's metal. What changes in A?", "B's metal costs more in A.", ["B's metal becomes free.", "A no longer needs metal.", "The wood in A disappears."], "The tariff is a tax on the import, so the price goes up. A can still buy it. It just costs more."),
+              q("Who is Canada's largest goods-trading partner?", "The United States. About 72 percent of Canada's goods exports went there in 2025.", ["China. It buys most of what Canada sells.", "Mexico. It is larger than the United States.", "No partner buys more than 10 percent."], "The United States is still the biggest partner by far. China, Mexico, the United Kingdom, Japan, and countries in Europe matter too, but they are much smaller."),
+              q("A embargoes the only country that has the metal, and A has wood to spare. What happens to the job?", "A cannot finish. The spare wood does not replace the metal.", ["A finishes faster because of the conflict.", "The embargo turns the wood into metal.", "B has to give A the metal for free."], "An embargo blocks the trade. Extra wood does not help if the job needs metal. That is the conflict side of the simulation.")
+            ]
+          }
+        ]
+      },
+      {
+        id: "thoughts",
+        group: "From the CYC",
+        title: "Helpful and unhelpful thoughts",
+        note: "A helpful thought leads to a useful decision. An unhelpful thought leads to a worse one.",
+        done: "This last part is out loud, not in the game. Tell Owen one helpful thought you had recently and the decision it led to. Ask him for one of his. If he is stuck, name something good he did this week and ask what he was thinking right before he did it.",
+        missions: [
+          {
+            title: "What the thought makes you do",
+            aim: "Sort the thought by the decision it leads to.",
+            questions: [
+              q("“I can start with the first step.”", "Helpful. The decision is to start.", ["Unhelpful. The decision is to quit.", "Neither. Thoughts do not change what you do."], "A helpful thought makes a good decision more likely. Starting with one step is that decision."),
+              q("“I always fail this, so there is no point starting.”", "Unhelpful. The decision is to skip it.", ["Helpful. It protects you from hard work.", "Helpful, because it is honest about the past."], "The thought may feel true and still be unhelpful. It talks you out of starting. Skipping the work is the decision."),
+              q("“This draft can be messy. I can fix the verbs after.”", "Helpful. The decision is to write a first version.", ["Unhelpful. Messy work should be thrown out.", "Unhelpful. Fixing verbs is quitting."], "The writing in class is supposed to be revised. Letting the first draft be messy gets words on the page."),
+              q("“If it is not perfect, I should throw it away.”", "Unhelpful. The decision is to destroy the work you could fix.", ["Helpful. Perfect is the only finished draft.", "Helpful. Teachers want the first try thrown out."], "Throwing it away ends the work. A helpful next thought is to change one weak verb and keep going."),
+              q("“I missed the last fraction, so I will write the multiples out this time.”", "Helpful. The decision is to use the method.", ["Unhelpful. A miss means you should stop math.", "Neither. A method is not a thought."], "The thought points at a next action. Writing the multiples is how you find the lowest common denominator."),
+              q("“They are better than me, so I will not try the scene.”", "Unhelpful. The decision is to stay out.", ["Helpful. It saves the group from your acting.", "Helpful. Comparing yourself is how you improve."], "The comparison talks you out of practicing. The useful decision is to try the scene once, with one clear feeling.")
+            ]
+          }
+        ]
+      }
+    ];
+
+    const app = document.querySelector("#app");
+    let best = loadBest();
+    let state = { page: "menu" };
+
+    function loadBest() {
+      try {
+        const saved = JSON.parse(localStorage.getItem("week-best") || "{}");
+        return saved && typeof saved === "object" ? saved : {};
+      } catch (err) {
+        return {};
+      }
+    }
+
+    function esc(s) {
+      return String(s).replace(/[&<>"']/g, function (c) {
+        return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+      });
+    }
+
+    function subjectById(id) {
+      return SUBJECTS.filter(function (s) { return s.id === id; })[0];
+    }
+
+    function currentSubject() { return subjectById(state.subject); }
+    function currentMission() { return currentSubject().missions[state.mission]; }
+    function currentQuestion() { return currentMission().questions[state.qi]; }
+
+    function rng(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return function () {
+        s = (s * 16807) % 2147483647;
+        return (s - 1) / 2147483646;
+      };
+    }
+
+    function prepareQuestion() {
+      const question = currentQuestion();
+      state.misses = 0;
+      state.wrong = {};
+      state.resolved = false;
+      state.correct = false;
+      if (!question.choices) {
+        state.order = [];
+        return;
+      }
+      const rand = rng(state.seed + state.mission * 50 + state.qi + 3);
+      const order = question.choices.map(function (_, i) { return i; });
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(rand() * (i + 1));
+        const tmp = order[i];
+        order[i] = order[j];
+        order[j] = tmp;
+      }
+      state.order = order;
+    }
+
+    function startSubject(id) {
+      state = {
+        page: "play",
+        subject: id,
+        mission: 0,
+        qi: 0,
+        score: 0,
+        streak: 0,
+        misses: 0,
+        wrong: {},
+        resolved: false,
+        correct: false,
+        order: [],
+        seed: Date.now() % 100000
+      };
+      prepareQuestion();
+      render();
+    }
+
+    function quizCount(subject) {
+      return subject.missions.reduce(function (sum, mission) {
+        return sum + mission.questions.filter(function (item) { return item.type !== "write"; }).length;
+      }, 0);
+    }
+
+    function callout(kind, title, text) {
+      return '<div class="callout ' + kind + '"><strong>' + esc(title) + "</strong><p>" + esc(text) + "</p></div>";
+    }
+
+    function buttons(list) {
+      return '<div class="row">' + list.map(function (item) {
+        return '<button class="btn ' + item[0] + '" data-action="' + item[1] + '">' + esc(item[2]) + "</button>";
+      }).join("") + "</div>";
+    }
+
+    function barsHtml(bars) {
+      if (!bars) return "";
+      return '<div class="stack">' + bars.map(function (b) {
+        let cells = "";
+        for (let i = 0; i < b.d; i++) cells += '<i class="' + (i < b.n ? "on" : "") + '"></i>';
+        return '<div class="bar-row"><span>' + esc(b.label) + '</span><div class="bar" style="grid-template-columns:repeat(' + b.d + ',1fr)">' + cells + "</div></div>";
+      }).join("") + "</div>";
+    }
+
+    function menuHtml() {
+      let html = '<div class="stack"><p class="faint">Mrs. Picek · this week</p><h1>Pick a subject</h1><p class="muted">First try is 10 points. A second try is 5. Grade 7 geography is the wetland game. Trade is the grade 6 class.</p>';
+      let group = "";
+      SUBJECTS.forEach(function (subject) {
+        if (subject.group !== group) {
+          group = subject.group;
+          html += "<h2>" + esc(group) + "</h2>";
+        }
+        const saved = best[subject.id];
+        const bestLine = saved ? '<p class="faint">Best ' + saved + "</p>" : "";
+        html += '<div class="card stack"><h3>' + esc(subject.title) + "</h3><p>" + esc(subject.note) + "</p>" + bestLine +
+          '<button class="btn primary" data-action="open" data-id="' + subject.id + '">Start</button></div>';
+      });
+      html += '<p class="faint"><a href="index.html">Science game</a> · <a href="french.html">French</a> · <a href="division.html">Long division</a></p></div>';
+      return html;
+    }
+
+    function playHtml() {
+      const subject = currentSubject();
+      const mission = currentMission();
+      const question = currentQuestion();
+      if (question.type === "write") return writeHtml();
+      const feedback = state.resolved
+        ? callout(state.correct ? "success" : "warning", state.correct ? (state.misses === 0 ? "10 points" : "5 points") : "Answer", question.why)
+        : (state.misses > 0 ? callout("warning", "Try again", "Use the reason you ruled the first one out.") : "");
+      const choices = state.order.map(function (index) {
+        const choice = question.choices[index];
+        let cls = "choice";
+        if (state.wrong[index]) cls += " bad";
+        if (state.resolved && choice.ok) cls += " good";
+        const disabled = state.resolved || state.wrong[index] ? " disabled" : "";
+        return '<button class="' + cls + '" data-action="choose" data-index="' + index + '"' + disabled + ">" + esc(choice.text) + "</button>";
+      }).join("");
+      const next = state.resolved ? buttons([["primary", "next", "Next"]]) : "";
+      return '<div class="stack"><div class="row spread"><div><p class="faint">' + esc(subject.title) + "</p><h1>" + esc(mission.title) + '</h1></div><button class="btn ghost" data-action="menu">Subjects</button></div>' +
+        '<p class="muted">' + esc(mission.aim) + "</p>" +
+        '<div class="stats"><div class="stat"><b>' + state.score + '</b><span>Points</span></div><div class="stat"><b>' + (state.qi + 1) + "/" + mission.questions.length + '</b><span>This mission</span></div><div class="stat hot"><b>' + state.streak + '</b><span>Streak</span></div></div>' +
+        '<h2>' + esc(question.prompt) + "</h2>" +
+        barsHtml(question.bars) +
+        '<div class="stack">' + choices + "</div>" +
+        feedback + next + "</div>";
+    }
+
+    function writeHtml() {
+      const question = currentQuestion();
+      const saved = localStorage.getItem("ember-senses") || "";
+      return '<div class="stack"><div class="row spread"><div><p class="faint">City of Ember</p><h1>Your description</h1></div><button class="btn ghost" data-action="menu">Subjects</button></div>' +
+        "<p>" + esc(question.prompt) + "</p>" +
+        '<p class="faint">' + esc(question.hint) + "</p>" +
+        '<textarea id="draft">' + esc(saved) + "</textarea>" +
+        '<p class="faint">Saved on this computer as you type.</p>' +
+        buttons([["primary", "finish", "Save and finish"]]) + "</div>";
+    }
+
+    function betweenHtml() {
+      const subject = currentSubject();
+      const finished = subject.missions[state.mission];
+      const upcoming = subject.missions[state.mission + 1];
+      return '<div class="stack"><p class="faint">' + esc(subject.title) + "</p><h1>" + esc(finished.title) + " is done</h1>" +
+        '<div class="stats"><div class="stat"><b>' + state.score + "</b><span>Points</span></div></div>" +
+        "<p>Next: " + esc(upcoming.title) + ". " + esc(upcoming.aim) + "</p>" +
+        buttons([["primary", "continue", "Continue"], ["ghost", "menu", "Subjects"]]) + "</div>";
+    }
+
+    function doneHtml() {
+      const subject = currentSubject();
+      const total = quizCount(subject);
+      const saved = best[subject.id] || 0;
+      return '<div class="stack"><p class="faint">' + esc(subject.group) + "</p><h1>" + esc(subject.title) + "</h1>" +
+        '<div class="stats"><div class="stat hot"><b>' + state.score + '</b><span>Points</span></div><div class="stat"><b>' + total + '</b><span>Questions</span></div><div class="stat"><b>' + saved + '</b><span>Best</span></div></div>' +
+        callout("info", "Before you close it", subject.done) +
+        buttons([["primary", "again", "Play again"], ["secondary", "menu", "All subjects"]]) +
+        '<p class="faint"><a href="index.html">Science game</a> · <a href="french.html">French</a> · <a href="division.html">Long division</a></p></div>';
+    }
+
+    function finishSubject() {
+      const subject = currentSubject();
+      const previous = best[subject.id] || 0;
+      if (state.score > previous) {
+        best[subject.id] = state.score;
+        localStorage.setItem("week-best", JSON.stringify(best));
+      }
+      state.page = "done";
+      render();
+    }
+
+    function render() {
+      if (state.page === "menu") app.innerHTML = menuHtml();
+      else if (state.page === "between") app.innerHTML = betweenHtml();
+      else if (state.page === "done") app.innerHTML = doneHtml();
+      else app.innerHTML = playHtml();
+    }
+
+    app.addEventListener("click", function (event) {
+      const btn = event.target.closest("[data-action]");
+      if (!btn) return;
+      const action = btn.dataset.action;
+      if (action === "menu") {
+        state = { page: "menu" };
+        render();
+        return;
+      }
+      if (action === "open") {
+        startSubject(btn.dataset.id);
+        return;
+      }
+      if (action === "again") {
+        startSubject(state.subject);
+        return;
+      }
+      if (action === "continue") {
+        state.mission += 1;
+        state.qi = 0;
+        state.page = "play";
+        prepareQuestion();
+        render();
+        return;
+      }
+      if (action === "finish") {
+        const draft = document.querySelector("#draft");
+        if (draft) localStorage.setItem("ember-senses", draft.value);
+        finishSubject();
+        return;
+      }
+      if (action === "next") {
+        const mission = currentMission();
+        if (state.qi + 1 < mission.questions.length) {
+          state.qi += 1;
+          prepareQuestion();
+          render();
+          return;
+        }
+        if (state.mission + 1 < currentSubject().missions.length) {
+          state.page = "between";
+          render();
+          return;
+        }
+        finishSubject();
+        return;
+      }
+      if (action === "choose") {
+        if (state.resolved) return;
+        const index = Number(btn.dataset.index);
+        const choice = currentQuestion().choices[index];
+        if (state.wrong[index]) return;
+        if (choice.ok) {
+          state.resolved = true;
+          state.correct = true;
+          if (state.misses === 0) {
+            state.score += 10;
+            state.streak += 1;
+          } else {
+            state.score += 5;
+            state.streak = 0;
+          }
+        } else {
+          state.wrong[index] = true;
+          state.misses += 1;
+          state.streak = 0;
+          if (state.misses >= 2) {
+            state.resolved = true;
+            state.correct = false;
+          }
+        }
+        render();
+      }
+    });
+
+    app.addEventListener("input", function (event) {
+      if (event.target.id === "draft") localStorage.setItem("ember-senses", event.target.value);
+    });
+
+    render();
+  </script>
+</body>
+</html>
